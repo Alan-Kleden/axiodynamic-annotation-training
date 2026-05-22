@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formation à l'annotation axiodynamique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f6f1;--bg2:#efecea;--bg3:#e4e0d8;
+  --ink:#1c1a17;--ink2:#5a5650;--ink3:#9a958e;
+  --accent:#2d6e62;--accent2:#1f4f47;
+  --border:rgba(28,26,23,0.12);--border2:rgba(28,26,23,0.22);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Literata',Georgia,serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:16px;line-height:1.6;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── HEADER ── */
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:0.5px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;}
+.app-logo{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;letter-spacing:0.04em;color:var(--accent);text-transform:uppercase;}
+.app-lang-btn{font-family:'Syne',sans-serif;font-size:12px;font-weight:500;color:var(--ink3);border:0.5px solid var(--border2);background:transparent;border-radius:20px;padding:4px 12px;cursor:pointer;transition:all 0.15s;}
+.app-lang-btn:hover{color:var(--ink);border-color:var(--ink2);}
+
+/* ── PROGRESS ── */
+.progress-wrap{padding:14px 24px 0;}
+.progress-label{font-family:'Syne',sans-serif;font-size:12px;color:var(--ink3);margin-bottom:6px;display:flex;justify-content:space-between;}
+.progress-track{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.4s ease;}
+
+/* ── CONTENT ── */
+.content{flex:1;max-width:720px;width:100%;margin:0 auto;padding:32px 24px 48px;}
+
+/* ── WELCOME SCREEN ── */
+.welcome-inner{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:48px 24px 64px;max-width:640px;margin:0 auto;}
+.welcome-eyebrow{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;}
+.welcome-title{font-family:'Syne',sans-serif;font-size:38px;font-weight:700;color:var(--ink);line-height:1.15;text-align:center;margin-bottom:20px;}
+.welcome-subtitle{font-size:16px;color:var(--ink2);text-align:center;line-height:1.7;margin-bottom:32px;font-style:italic;}
+.welcome-context{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:20px 24px;margin-bottom:28px;width:100%;}
+.welcome-context-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:10px;}
+.welcome-context p{font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:8px;}
+.welcome-context p:last-child{margin-bottom:0;}
+.welcome-context strong{color:var(--ink);font-weight:500;}
+.welcome-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;width:100%;}
+.welcome-step{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius);}
+.welcome-step-num{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--accent);background:rgba(45,110,98,0.10);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.welcome-step-body{flex:1;}
+.welcome-step-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.welcome-step-desc{font-size:13px;color:var(--ink2);line-height:1.5;}
+.welcome-resources{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;width:100%;}
+.res-btn{display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg);font-family:'Syne',sans-serif;font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;transition:all 0.15s;flex:1;min-width:180px;}
+.res-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(45,110,98,0.05);}
+.res-btn-icon{font-size:16px;flex-shrink:0;}
+.welcome-lang-section{text-align:center;width:100%;}
+.welcome-lang-label{font-family:'Syne',sans-serif;font-size:13px;color:var(--ink3);margin-bottom:14px;}
+.lang-buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.lang-btn{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;padding:14px 40px;border-radius:var(--radius);border:1.5px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer;transition:all 0.18s;}
+.lang-btn:hover{background:var(--accent);color:#fff;}
+
+/* ── INTRO ── */
+.intro-h{font-family:'Syne',sans-serif;font-size:20px;font-weight:600;color:var(--ink);margin:28px 0 10px;}
+.intro-p{font-size:15px;color:var(--ink2);line-height:1.75;margin-bottom:10px;}
+.metaphor-box{background:var(--bg2);border-left:3px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:16px 20px;margin:16px 0;}
+.metaphor-box p{font-size:14px;color:var(--ink);line-height:1.7;font-style:italic;}
+.fi-regimes{display:flex;flex-direction:column;gap:10px;margin:16px 0 20px;}
+.fi-regime{border-radius:var(--radius);border:0.5px solid var(--border2);padding:12px 16px;display:flex;gap:12px;align-items:flex-start;}
+.fi-regime-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.fi-regime-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+.fi-regime-desc{font-size:13px;color:var(--ink2);line-height:1.5;}
+.demo-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:10px;}
+.demo-text{font-size:15px;line-height:2.2;margin-bottom:12px;}
+.demo-prop{border-radius:3px;padding:2px 5px;}
+.demo-chips{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap;margin-bottom:14px;}
+.demo-chip{display:flex;align-items:center;gap:5px;}
+.demo-chip-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.counterex-box{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:16px 18px;margin:16px 0;}
+.counterex-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink3);margin-bottom:10px;}
+.counterex-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:6px;}
+.counterex-swatch{width:20px;height:20px;border-radius:4px;flex-shrink:0;}
+.counterex-note{font-size:12px;color:var(--ink3);font-style:italic;margin-top:8px;line-height:1.5;}
+.demo-global{margin-top:14px;background:var(--bg2);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:16px;}
+.demo-swatch{width:40px;height:40px;border-radius:8px;border:0.5px solid var(--border2);flex-shrink:0;}
+.demo-global-text{font-size:14px;color:var(--ink2);line-height:1.6;}
+.principe-banner{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:14px 18px;margin:24px 0;font-size:14px;font-style:italic;color:var(--ink);line-height:1.65;text-align:center;}
+.eval-box{background:rgba(45,110,98,0.07);border:0.5px solid rgba(45,110,98,0.25);border-radius:var(--radius);padding:14px 18px;margin:16px 0;font-size:14px;color:var(--ink);line-height:1.7;}
+
+/* ── BUTTONS ── */
+.btn-primary{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:14px 32px;cursor:pointer;transition:background 0.15s;width:100%;letter-spacing:0.02em;}
+.btn-primary:hover{background:var(--accent2);}
+.btn-secondary{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;background:transparent;color:var(--accent);border:1.5px solid var(--accent);border-radius:var(--radius);padding:12px 28px;cursor:pointer;width:100%;transition:all 0.15s;margin-top:10px;letter-spacing:0.02em;}
+.btn-secondary:hover{background:var(--accent);color:#fff;}
+.btn-access{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:16px 32px;cursor:pointer;width:100%;transition:background 0.15s;margin-top:16px;letter-spacing:0.02em;text-decoration:none;display:block;text-align:center;}
+.btn-access:hover{background:var(--accent2);}
+
+/* ── TEXT SCREEN ── */
+.text-difficulty{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px;}
+.text-meta{background:var(--bg2);border-radius:var(--radius);padding:14px 18px;margin-bottom:12px;font-size:13px;color:var(--ink2);line-height:1.8;border:0.5px solid var(--border);}
+.text-meta strong{color:var(--ink);font-weight:500;}
+.telos-tag{display:inline-block;background:var(--accent);color:#fff;border-radius:20px;font-size:12px;font-family:'Syne',sans-serif;font-weight:500;padding:3px 12px;margin-top:6px;}
+.fi-context{border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start;border-width:0.5px;border-style:solid;}
+.fi-context-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink3);margin-bottom:3px;}
+.fi-context-text{font-size:13px;color:var(--ink);line-height:1.55;}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-bottom:14px;}
+.leg{display:flex;align-items:center;gap:5px;}
+.leg-dot{width:11px;height:11px;border-radius:2px;flex-shrink:0;}
+.prose{font-size:16px;line-height:2.3;color:var(--ink);margin-bottom:24px;}
+.prop{border-radius:3px;padding:2px 5px;cursor:help;position:relative;transition:filter 0.12s;}
+.prop:hover{filter:brightness(0.85);}
+.ptip{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:6px 10px;font-size:12px;white-space:nowrap;z-index:20;font-family:'Syne',sans-serif;pointer-events:none;}
+.prop:hover .ptip{display:block;}
+.annot-panel{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:20px 22px;margin-bottom:20px;}
+.annot-panel-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.annot-panel-sub{font-size:13px;color:var(--ink2);margin-bottom:18px;line-height:1.5;}
+.sl-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.sl-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;width:28px;}
+input[type=range]{width:100%;height:4px;border-radius:2px;-webkit-appearance:none;appearance:none;background:var(--bg3);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);cursor:pointer;border:2px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+.sl-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;min-width:32px;text-align:right;}
+.annot-result{display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:16px;border-top:0.5px solid var(--border);}
+.annot-swatch{width:48px;height:48px;border-radius:8px;border:0.5px solid var(--border2);transition:background 0.2s;flex-shrink:0;}
+.annot-norm{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--ink);}
+.annot-interp{font-size:13px;color:var(--ink2);margin-top:2px;}
+
+/* ── RESULTS ── */
+.results-header{text-align:center;margin-bottom:28px;}
+.results-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.results-score-big{font-family:'Syne',sans-serif;font-size:48px;font-weight:700;color:var(--accent);line-height:1;margin:16px 0 4px;}
+.results-score-label{font-size:13px;color:var(--ink3);}
+.result-cards{display:flex;flex-direction:column;gap:10px;margin:24px 0;}
+.result-card{display:flex;align-items:stretch;border-radius:var(--radius);border:0.5px solid var(--border2);overflow:hidden;background:var(--bg);}
+.result-bar{width:5px;flex-shrink:0;}
+.result-body{flex:1;padding:12px 16px;}
+.result-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.result-scores{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap;}
+.result-status{display:flex;align-items:center;justify-content:center;padding:0 16px;font-family:'Syne',sans-serif;font-size:12px;font-weight:600;flex-shrink:0;}
+.pass{color:#2a9d4e;}.fail{color:#c43030;}
+.success-box{background:rgba(45,110,98,0.08);border:1px solid rgba(45,110,98,0.25);border-radius:var(--radius);padding:20px 24px;margin:24px 0;text-align:center;}
+.fail-box{background:rgba(196,48,48,0.06);border:1px solid rgba(196,48,48,0.2);border-radius:var(--radius);padding:20px 24px;margin:24px 0;text-align:center;}
+.success-box p,.fail-box p{font-size:14px;color:var(--ink);line-height:1.7;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 0 — ACCUEIL BILINGUE
+══════════════════════════════════════════ -->
+<div id="s-welcome" class="screen active">
+
+<!-- Bascule langue en haut -->
+  <div style="display:flex;justify-content:center;gap:8px;padding:20px 24px 0;">
+    <button id="wb-fr" onclick="setWelcomeLang('fr')" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;padding:6px 20px;border-radius:20px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;transition:all 0.15s;">FR</button>
+    <button id="wb-es" onclick="setWelcomeLang('es')" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;padding:6px 20px;border-radius:20px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;transition:all 0.15s;">ES</button>
+  </div>
+
+  <div class="welcome-inner" id="welcome-body"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — INTRODUCTION
+══════════════════════════════════════════ -->
+<div id="s-intro" class="screen">
+  <div class="app-header">
+    <div class="app-logo" id="h-logo"></div>
+    <button class="app-lang-btn" onclick="goWelcome()" id="h-lang-btn"></button>
+  </div>
+  <div class="content" id="intro-content"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — TEXTE
+══════════════════════════════════════════ -->
+<div id="s-text" class="screen">
+  <div class="app-header">
+    <div class="app-logo" id="t-logo"></div>
+    <button class="app-lang-btn" onclick="goWelcome()" id="t-lang-btn"></button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span id="prog-label"></span><span id="prog-pct"></span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="content">
+    <div class="text-difficulty" id="t-diff"></div>
+    <div class="text-meta" id="t-meta"></div>
+    <div class="fi-context" id="fi-ctx"></div>
+    <div class="legend" id="t-legend"></div>
+    <div class="prose" id="t-prose"></div>
+    <div class="annot-panel">
+      <div class="annot-panel-title" id="ap-title"></div>
+      <div class="annot-panel-sub" id="ap-sub"></div>
+      <div class="sl-row">
+        <span class="sl-label" style="color:rgba(34,152,78,0.9)">Fc</span>
+        <input type="range" min="0" max="5" step="0.5" value="2.5" id="sl-fc" style="flex:1" oninput="updSliders()">
+        <span class="sl-val" id="sl-fc-v" style="color:rgba(34,152,78,0.9)">2.5</span>
+      </div>
+      <div class="sl-row">
+        <span class="sl-label" style="color:rgba(196,48,48,0.9)">Fi</span>
+        <input type="range" min="0" max="5" step="0.5" value="2.5" id="sl-fi" style="flex:1" oninput="updSliders()">
+        <span class="sl-val" id="sl-fi-v" style="color:rgba(196,48,48,0.9)">2.5</span>
+      </div>
+      <div class="annot-result">
+        <div class="annot-swatch" id="an-swatch"></div>
+        <div><div class="annot-norm" id="an-norm">3.54</div><div class="annot-interp" id="an-interp"></div></div>
+      </div>
+    </div>
+    <button class="btn-primary" id="t-next-btn" onclick="submitText()"></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — RÉSULTATS
+══════════════════════════════════════════ -->
+<div id="s-results" class="screen">
+  <div class="app-header"><div class="app-logo" id="r-logo"></div></div>
+  <div class="content">
+    <div class="results-header">
+      <div class="results-title" id="r-title"></div>
+      <div class="results-score-big" id="r-big"></div>
+      <div class="results-score-label" id="r-label"></div>
+    </div>
+    <div class="result-cards" id="r-cards"></div>
+    <div id="r-outcome"></div>
+    <button class="btn-secondary" id="r-retry-btn" onclick="retryAll()"></button>
+  </div>
+</div>
+
+<script>
+var lang='fr', currentIdx=0, userScores=[];
+
+/* ── COLOUR ── */
+function col(fc,fi){
+  var fn=fc/5,fin=fi/5,i=Math.sqrt(fn*fn+fin*fin)/Math.sqrt(2);
+  if(i<0.04)return"rgba(155,153,145,0.20)";
+  if(fn>0.50&&fin>0.50){var t=Math.min(fn,fin);return"rgba(198,122,12,"+Math.min(0.30+t*0.55,0.75).toFixed(2)+")";}
+  if(fn>=fin)return"rgba(34,152,78,"+Math.min(0.20+fn*0.60,0.75).toFixed(2)+")";
+  return"rgba(196,48,48,"+Math.min(0.20+fin*0.60,0.72).toFixed(2)+")";
+}
+function nrm(fc,fi){return Math.sqrt(fc*fc+fi*fi).toFixed(2);}
+function interp(fc,fi){
+  var a=I18N[lang].interp;
+  if(fc>3.5&&fi<1.5)return a[0];
+  if(fi>3.5&&fc<1.5)return a[1];
+  if(fc>3&&fi>3)return a[2];
+  if(fc<1&&fi<1)return a[3];
+  if(fc>fi)return a[4];
+  return a[5];
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goWelcome(){lang='fr';userScores=[];currentIdx=0;setWelcomeLang(welcomeLang);show('s-welcome');}
+
+/* ── I18N ── */
+var I18N={
+fr:{
+  logo:"Formation \u00b7 Axiodynamique",lang_btn:"Accueil",
+  diff:{facile:"\u25cb Niveau facile",moyen:"\u25cb\u25cb Niveau moyen",difficile:"\u25cb\u25cb\u25cb Niveau difficile"},
+  author:"Auteur",institution:"Institution",
+  fi_ctx_label:"Type de Fi dans ce texte",
+  legend:[
+    {col:"rgba(34,152,78,0.50)",lbl:"Fc fort \u2014 pousse vers le telos"},
+    {col:"rgba(196,48,48,0.46)",lbl:"Fi pr\u00e9sent \u2014 voir type ci-dessus"},
+    {col:"rgba(198,122,12,0.52)",lbl:"Tension Fc\u2227Fi simultan\u00e9s"},
+    {col:"rgba(155,153,145,0.25)",lbl:"Neutre"}
+  ],
+  ap_title:"Votre annotation globale",
+  ap_sub:"Apr\u00e8s lecture, attribuez un score d\u2019ensemble. Votre impression int\u00e9gr\u00e9e compte plus que la somme des propositions.",
+  next:"Valider \u2192",prog:"Texte",of:"/",
+  lbl_pass:"\u2713 Valid\u00e9",lbl_fail:"\u2717 Hors fourchette",
+  your_fc:"Votre Fc",your_fi:"Votre Fi",ref:"R\u00e9f.",
+  r_title:"R\u00e9sultats de la formation",
+  r_label:"textes valid\u00e9s dans la fourchette \u00b11,5",
+  r_success:"F\u00e9licitations\u00a0! Vous avez valid\u00e9 {n} textes sur 6. Votre perception des forces Fc et Fi est align\u00e9e avec le cadre axiodynamique. Vous pouvez acc\u00e9der \u00e0 l\u2019outil d\u2019annotation principal.",
+  r_fail:"Vous avez valid\u00e9 {n} textes sur 6. Le seuil requis est de 4/6. Relisez l\u2019introduction et r\u00e9essayez.",
+  r_access:"Acc\u00e9der \u00e0 l\u2019outil d\u2019annotation \u2192",
+  r_retry:"R\u00e9essayer l\u2019exercice",
+  interp:["Pouss\u00e9e nette","Inhibition nette","Tension maximale","Neutre","Pouss\u00e9e mod\u00e9r\u00e9e","R\u00e9sistance mod\u00e9r\u00e9e"],
+  videoUrl:"https://youtu.be/cYTx5p3hu7I",
+  pdfUrl:"https://alankleden.com/annotation-tool-multilingual/docs/FR_ANNOTATION_GUIDELINES_v3.4.pdf",
+  guideBtn:"Guide de l\u2019annotation (PDF)",
+  videoBtn:"Comprendre l\u2019Axiodynamique (Vid\u00e9o)"
+},
+es:{
+  logo:"Formaci\u00f3n \u00b7 Axiodin\u00e1mica",lang_btn:"Inicio",
+  diff:{"f\u00e1cil":"\u25cb Nivel f\u00e1cil","intermedio":"\u25cb\u25cb Nivel intermedio","dif\u00edcil":"\u25cb\u25cb\u25cb Nivel dif\u00edcil"},
+  author:"Autor",institution:"Instituci\u00f3n",
+  fi_ctx_label:"Tipo de Fi en este texto",
+  legend:[
+    {col:"rgba(34,152,78,0.50)",lbl:"Fc fuerte \u2014 impulso hacia el telos"},
+    {col:"rgba(196,48,48,0.46)",lbl:"Fi presente \u2014 ver tipo arriba"},
+    {col:"rgba(198,122,12,0.52)",lbl:"Tensi\u00f3n Fc\u2227Fi simult\u00e1neos"},
+    {col:"rgba(155,153,145,0.25)",lbl:"Neutro"}
+  ],
+  ap_title:"Tu anotaci\u00f3n global",
+  ap_sub:"Tras la lectura, atribuye una puntuaci\u00f3n de conjunto. Tu impresi\u00f3n integrada cuenta m\u00e1s que la suma de las proposiciones.",
+  next:"Validar \u2192",prog:"Texto",of:"/",
+  lbl_pass:"\u2713 Validado",lbl_fail:"\u2717 Fuera de rango",
+  your_fc:"Tu Fc",your_fi:"Tu Fi",ref:"Ref.",
+  r_title:"Resultados de la formaci\u00f3n",
+  r_label:"textos validados en el rango \u00b11,5",
+  r_success:"\u00a1Enhorabuena! Has validado {n} textos de 6. Tu percepci\u00f3n de las fuerzas Fc y Fi est\u00e1 alineada con el marco axiodin\u00e1mico. Puedes acceder a la herramienta de anotaci\u00f3n principal.",
+  r_fail:"Has validado {n} textos de 6. El umbral requerido es 4/6. Relee la introducci\u00f3n e int\u00e9ntalo de nuevo.",
+  r_access:"Acceder a la herramienta de anotaci\u00f3n \u2192",
+  r_retry:"Volver a intentarlo",
+  interp:["Impulso neto","Inhibici\u00f3n neta","Tensi\u00f3n m\u00e1xima","Neutro","Impulso moderado","Resistencia moderada"],
+  videoUrl:"https://youtu.be/fyMR9K6uQgk",
+  pdfUrl:"https://alankleden.com/annotation-tool-multilingual/docs/ES_ANNOTATION_GUIDELINES_v3.4.pdf",
+  guideBtn:"Gu\u00eda de anotaci\u00f3n (PDF)",
+  videoBtn:"Comprender la Axiodin\u00e1mica (Video)"
+}
+};
+
+/* ── FI REGIMES ── */
+var FI_REGIMES={
+fr:{
+  rhetorique:{color:"#b07010",title:"Fi rh\u00e9torique",text:"Les propositions rouges ou oranges <em>ne freinent pas</em> le telos\u00a0: elles convoquent la r\u00e9sistance pour renforcer l\u2019urgence de l\u2019action. Le rouge <strong>sert le vert</strong>. Le score global reste fortement orient\u00e9 vers le telos."},
+  obstacle:{color:"#b03020",title:"Fi obstacle",text:"Les propositions rouges repr\u00e9sentent des obstacles r\u00e9els qui <strong>bloquent ou ralentissent</strong> l\u2019acc\u00e8s au telos. Le rouge p\u00e8se directement sur le score global\u00a0: le telos est entrav\u00e9."},
+  constitutif:{color:"#6a3fa0",title:"Fi constitutif",text:"La r\u00e9sistance <strong>fait partie int\u00e9grante du telos lui-m\u00eame</strong>\u00a0: elle ne doit pas \u00eatre \u00e9limin\u00e9e mais tenue en tension avec Fc. Un score Fc \u00e9lev\u00e9 <em>et</em> Fi \u00e9lev\u00e9 est ici parfaitement coh\u00e9rent."},
+  mixte:{color:"#2d6e62",title:"Fi mixte",text:"Ce texte combine plusieurs types de Fi\u00a0: certaines propositions rouges sont rh\u00e9toriques, d\u2019autres sont des obstacles r\u00e9els. Votre score global doit refl\u00e9ter l\u2019\u00e9quilibre d\u2019ensemble."}
+},
+es:{
+  rhetorique:{color:"#b07010",title:"Fi ret\u00f3rico",text:"Las proposiciones rojas o naranjas <em>no frenan</em> el telos: convocan la resistencia para reforzar la urgencia. El rojo <strong>sirve al verde</strong>. La puntuaci\u00f3n global sigue fuertemente orientada hacia el telos."},
+  obstacle:{color:"#b03020",title:"Fi obst\u00e1culo",text:"Las proposiciones rojas representan obst\u00e1culos reales que <strong>bloquean o ralentizan</strong> el acceso al telos. El rojo pesa directamente sobre la puntuaci\u00f3n global."},
+  constitutif:{color:"#6a3fa0",title:"Fi constitutivo",text:"La resistencia <strong>forma parte integrante del propio telos</strong>: no se elimina sino que se mantiene en tensi\u00f3n con Fc. Una puntuaci\u00f3n Fc alta <em>y</em> Fi alta es aqu\u00ed perfectamente coherente."},
+  mixte:{color:"#2d6e62",title:"Fi mixto",text:"Este texto combina varios tipos de Fi: algunas proposiciones rojas son ret\u00f3ricas, otras son obst\u00e1culos reales. Tu puntuaci\u00f3n global debe reflejar el equilibrio de conjunto."}
+}
+};
+
+/* ── TEXTS ── */
+var TEXTS={
+fr:[
+  {id:"T1",difficulty:"facile",author:"Tribune \u2014 Collectif pour la Justice Fiscale",institution:"M\u00e9diapart",telos:"Imposer une fiscalit\u00e9 juste pour financer les services publics",gold:{fc:4.5,fi:0.8},fi_regime:"rhetorique",segs:[
+    {t:"La justice fiscale n\u2019est pas un id\u00e9al lointain\u00a0: c\u2019est une n\u00e9cessit\u00e9 d\u00e9mocratique urgente.",fc:4.5,fi:0.3},{p:1},
+    {t:"Les grandes entreprises et les milliardaires ne peuvent plus \u00e9chapper \u00e0 l\u2019imp\u00f4t via les paradis fiscaux.",fc:4.0,fi:0.8},{p:1},
+    {t:"Une taxe de 2\u00a0% sur les fortunes sup\u00e9rieures \u00e0 10 millions d\u2019euros rapporterait 50 milliards d\u2019euros par an.",fc:4.5,fi:0.3},{p:1},
+    {t:"Ces ressources permettraient de financer des h\u00f4pitaux, des \u00e9coles et des transports publics pour tous.",fc:5.0,fi:0.2},{p:1},
+    {t:"Nous exigeons une r\u00e9forme fiscale ambitieuse et imm\u00e9diate.",fc:5.0,fi:0.2}
+  ]},
+  {id:"T2",difficulty:"facile",author:"Tribune \u2014 R\u00e9sidents du quartier des Oliviers",institution:"Reporterre",telos:"Garantir la s\u00e9curit\u00e9 dans les quartiers populaires",gold:{fc:2.0,fi:4.2},fi_regime:"obstacle",segs:[
+    {t:"Dans notre quartier, les agressions, trafics et intimidations sont devenus le quotidien de milliers d\u2019habitants.",fc:0.5,fi:5.0},{p:1},
+    {t:"Les effectifs de police ont \u00e9t\u00e9 r\u00e9duits de 30\u00a0% en dix ans dans les zones les plus touch\u00e9es.",fc:0.5,fi:4.5},{p:1},
+    {t:"Les budgets de pr\u00e9vention ont \u00e9t\u00e9 supprim\u00e9s, laissant les jeunes sans encadrement ni perspectives.",fc:0.8,fi:4.0},{p:1},
+    {t:"Les \u00e9lus se d\u00e9placent le temps d\u2019une photo, puis disparaissent.",fc:0.3,fi:4.5},{p:1},
+    {t:"Nous demandons une intervention urgente et des moyens r\u00e9els pour notre quartier.",fc:4.0,fi:1.0}
+  ]},
+  {id:"T3",difficulty:"moyen",author:"Tribune \u2014 Parents d\u2019\u00e9l\u00e8ves mobilis\u00e9s",institution:"M\u00e9diapart",telos:"Garantir une \u00e9cole publique de qualit\u00e9 pour tous",gold:{fc:3.8,fi:2.5},fi_regime:"rhetorique",segs:[
+    {t:"L\u2019\u00e9cole publique est le fondement de notre R\u00e9publique\u00a0: elle doit rester accessible et de qualit\u00e9 pour tous.",fc:4.5,fi:0.5},{p:1},
+    {t:"Pourtant, les classes comptent en moyenne 32 \u00e9l\u00e8ves dans les zones d\u00e9favoris\u00e9es, rendant tout suivi individuel impossible.",fc:1.0,fi:4.0},{p:1},
+    {t:"Des \u00e9tudes montrent que le d\u00e9doublement des classes r\u00e9duit les in\u00e9galit\u00e9s de 20\u00a0% d\u00e8s la premi\u00e8re ann\u00e9e.",fc:4.0,fi:0.5},{p:1},
+    {t:"Malgr\u00e9 ces preuves, les budgets continuent d\u2019\u00eatre r\u00e9duits et des postes supprim\u00e9s.",fc:1.0,fi:4.0},{p:1},
+    {t:"Nous r\u00e9clamons un plan d\u2019urgence\u00a0: d\u00e9doublement g\u00e9n\u00e9ralis\u00e9, recrutement de 15\u00a0000 enseignants, r\u00e9novation des locaux.",fc:5.0,fi:0.3},{p:1},
+    {t:"Ensemble, nous pouvons b\u00e2tir une \u00e9cole digne de ses promesses.",fc:4.5,fi:0.3}
+  ]},
+  {id:"T4",difficulty:"moyen",author:"Tribune \u2014 Collectif de soutien aux r\u00e9fugi\u00e9s",institution:"Reporterre",telos:"Garantir des conditions d\u2019accueil dignes pour les personnes exil\u00e9es",gold:{fc:3.5,fi:2.8},fi_regime:"mixte",segs:[
+    {t:"Accueillir les personnes qui fuient la guerre et la mis\u00e8re est une obligation morale et l\u00e9gale.",fc:4.5,fi:0.5},{p:1},
+    {t:"Aujourd\u2019hui, des milliers d\u2019exil\u00e9s dorment dans la rue, sans acc\u00e8s aux soins ni \u00e0 l\u2019h\u00e9bergement.",fc:1.0,fi:4.5},{p:1},
+    {t:"Les proc\u00e9dures d\u2019asile sont si longues et complexes que beaucoup abandonnent avant d\u2019\u00eatre entendus.",fc:1.0,fi:4.0},{p:1},
+    {t:"Des solutions existent\u00a0: logements modulaires, acc\u00e9l\u00e9ration des proc\u00e9dures, formation linguistique d\u00e8s l\u2019arriv\u00e9e.",fc:4.5,fi:0.5},{p:1},
+    {t:"Malgr\u00e9 la bonne volont\u00e9 des b\u00e9n\u00e9voles, les moyens institutionnels restent largement insuffisants.",fc:2.5,fi:3.5},{p:1},
+    {t:"Nous appelons \u00e0 un plan national d\u2019accueil digne, financ\u00e9 et coordonn\u00e9.",fc:4.5,fi:0.5}
+  ]},
+  {id:"T5",difficulty:"difficile",author:"Tribune citoyenne \u2014 S\u00e9curit\u00e9 et libert\u00e9s",institution:"Le Monde",telos:"Concilier libert\u00e9 individuelle et s\u00e9curit\u00e9 collective",gold:{fc:3.5,fi:3.5},fi_regime:"constitutif",segs:[
+    {t:"La s\u00e9curit\u00e9 est un droit fondamental que l\u2019\u00c9tat a le devoir de garantir \u00e0 chaque citoyen.",fc:4.5,fi:0.5},{p:1},
+    {t:"Pourtant, toute mesure s\u00e9curitaire comporte un risque r\u00e9el d\u2019atteinte aux libert\u00e9s publiques.",fc:2.0,fi:4.0},{p:1},
+    {t:"La vid\u00e9osurveillance r\u00e9duit certains d\u00e9lits mais nourrit un sentiment de contr\u00f4le permanent.",fc:3.5,fi:3.5},{p:1},
+    {t:"Les forces de l\u2019ordre ont besoin de moyens, mais aussi d\u2019une formation approfondie au respect des droits.",fc:4.0,fi:3.0},{p:1},
+    {t:"Aucune soci\u00e9t\u00e9 libre ne peut sacrifier ses libert\u00e9s au nom de la s\u00e9curit\u00e9 sans se trahir elle-m\u00eame.",fc:2.5,fi:4.0},{p:1},
+    {t:"Il est possible de renforcer la s\u00e9curit\u00e9 dans le respect des droits\u00a0: c\u2019est une exigence, pas une utopie.",fc:4.5,fi:2.0}
+  ]},
+  {id:"T6",difficulty:"difficile",author:"\u00c9conomistes citoyens \u2014 Tribune collective",institution:"M\u00e9diapart",telos:"R\u00e9duire les in\u00e9galit\u00e9s sociales par des politiques redistributives",gold:{fc:3.8,fi:3.2},fi_regime:"mixte",segs:[
+    {t:"Les in\u00e9galit\u00e9s de revenus atteignent en France des niveaux qui menacent la coh\u00e9sion sociale.",fc:2.0,fi:3.5},{p:1},
+    {t:"Des politiques redistributives ambitieuses ont prouv\u00e9 leur efficacit\u00e9 dans plusieurs pays comparables.",fc:4.0,fi:0.8},{p:1},
+    {t:"Cependant, la mondialisation et la concurrence fiscale entre \u00c9tats limitent les marges de man\u0153uvre nationales.",fc:1.5,fi:4.0},{p:1},
+    {t:"Une coordination europ\u00e9enne permettrait de contourner ces obstacles, mais elle se heurte \u00e0 des r\u00e9sistances politiques puissantes.",fc:3.0,fi:3.5},{p:1},
+    {t:"Les citoyens peuvent peser sur ces d\u00e9cisions par leur engagement politique et \u00e9lectoral.",fc:4.0,fi:1.0},{p:1},
+    {t:"La r\u00e9duction des in\u00e9galit\u00e9s est possible\u00a0: elle demande du courage politique et une volont\u00e9 collective durable.",fc:4.5,fi:1.5}
+  ]}
+],
+es:[
+  {id:"T1",difficulty:"f\u00e1cil",author:"Tribuna \u2014 Colectivo por la Justicia Fiscal",institution:"Mediapart",telos:"Imponer una fiscalidad justa para financiar los servicios p\u00fablicos",gold:{fc:4.5,fi:0.8},fi_regime:"rhetorique",segs:[
+    {t:"La justicia fiscal no es un ideal lejano: es una necesidad democr\u00e1tica urgente.",fc:4.5,fi:0.3},{p:1},
+    {t:"Las grandes empresas y los multimillonarios no pueden seguir escapando al impuesto a trav\u00e9s de los para\u00edsos fiscales.",fc:4.0,fi:0.8},{p:1},
+    {t:"Un impuesto del 2\u00a0% sobre las fortunas superiores a 10 millones de euros recaudar\u00eda 50 mil millones al a\u00f1o.",fc:4.5,fi:0.3},{p:1},
+    {t:"Estos recursos permitir\u00edan financiar hospitales, escuelas y transporte p\u00fablico para todos.",fc:5.0,fi:0.2},{p:1},
+    {t:"Exigimos una reforma fiscal ambiciosa e inmediata.",fc:5.0,fi:0.2}
+  ]},
+  {id:"T2",difficulty:"f\u00e1cil",author:"Tribuna \u2014 Residentes del barrio Los Olivos",institution:"Reporterre",telos:"Garantizar la seguridad en los barrios populares",gold:{fc:2.0,fi:4.2},fi_regime:"obstacle",segs:[
+    {t:"En nuestro barrio, las agresiones, el tr\u00e1fico y las intimidaciones se han convertido en el d\u00eda a d\u00eda de miles de habitantes.",fc:0.5,fi:5.0},{p:1},
+    {t:"Los efectivos de polic\u00eda se han reducido un 30\u00a0% en diez a\u00f1os en las zonas m\u00e1s afectadas.",fc:0.5,fi:4.5},{p:1},
+    {t:"Los presupuestos de prevenci\u00f3n han sido suprimidos, dejando a los j\u00f3venes sin orientaci\u00f3n ni perspectivas.",fc:0.8,fi:4.0},{p:1},
+    {t:"Los pol\u00edticos se acercan el tiempo de una foto y luego desaparecen.",fc:0.3,fi:4.5},{p:1},
+    {t:"Pedimos una intervenci\u00f3n urgente y medios reales para nuestro barrio.",fc:4.0,fi:1.0}
+  ]},
+  {id:"T3",difficulty:"intermedio",author:"Tribuna \u2014 Padres y madres movilizados",institution:"Mediapart",telos:"Garantizar una escuela p\u00fablica de calidad para todos los ni\u00f1os",gold:{fc:3.8,fi:2.5},fi_regime:"rhetorique",segs:[
+    {t:"La escuela p\u00fablica es el fundamento de nuestra Rep\u00fablica: debe seguir siendo accesible y de calidad para todos.",fc:4.5,fi:0.5},{p:1},
+    {t:"Sin embargo, las aulas tienen en promedio 32 alumnos en las zonas desfavorecidas, haciendo imposible cualquier seguimiento individual.",fc:1.0,fi:4.0},{p:1},
+    {t:"Estudios demuestran que la reducci\u00f3n del tama\u00f1o de las clases reduce las desigualdades un 20\u00a0% desde el primer a\u00f1o.",fc:4.0,fi:0.5},{p:1},
+    {t:"A pesar de estas evidencias, los presupuestos siguen reduci\u00e9ndose y se suprimen plazas docentes.",fc:1.0,fi:4.0},{p:1},
+    {t:"Reclamamos un plan de urgencia: reducci\u00f3n generalizada de ratios, contrataci\u00f3n de 15\u00a0000 docentes, renovaci\u00f3n de instalaciones.",fc:5.0,fi:0.3},{p:1},
+    {t:"Juntos podemos construir una escuela a la altura de sus promesas.",fc:4.5,fi:0.3}
+  ]},
+  {id:"T4",difficulty:"intermedio",author:"Tribuna \u2014 Colectivo de apoyo a los refugiados",institution:"Reporterre",telos:"Garantizar condiciones de acogida dignas para las personas exiliadas",gold:{fc:3.5,fi:2.8},fi_regime:"mixte",segs:[
+    {t:"Acoger a las personas que huyen de la guerra y la miseria es una obligaci\u00f3n moral y legal.",fc:4.5,fi:0.5},{p:1},
+    {t:"Hoy, miles de exiliados duermen en la calle, sin acceso a atenci\u00f3n m\u00e9dica ni alojamiento.",fc:1.0,fi:4.5},{p:1},
+    {t:"Los procedimientos de asilo son tan largos y complejos que muchos abandonan antes de ser escuchados.",fc:1.0,fi:4.0},{p:1},
+    {t:"Existen soluciones: viviendas modulares, aceleraci\u00f3n de los procedimientos, formaci\u00f3n ling\u00fc\u00edstica desde la llegada.",fc:4.5,fi:0.5},{p:1},
+    {t:"A pesar de la buena voluntad de los voluntarios, los medios institucionales siguen siendo ampliamente insuficientes.",fc:2.5,fi:3.5},{p:1},
+    {t:"Hacemos un llamamiento a un plan nacional de acogida digna, financiado y coordinado.",fc:4.5,fi:0.5}
+  ]},
+  {id:"T5",difficulty:"dif\u00edcil",author:"Tribuna ciudadana \u2014 Seguridad y libertades",institution:"Le Monde",telos:"Conciliar libertad individual y seguridad colectiva",gold:{fc:3.5,fi:3.5},fi_regime:"constitutif",segs:[
+    {t:"La seguridad es un derecho fundamental que el Estado tiene el deber de garantizar a cada ciudadano.",fc:4.5,fi:0.5},{p:1},
+    {t:"Sin embargo, toda medida de seguridad implica un riesgo real para las libertades p\u00fablicas.",fc:2.0,fi:4.0},{p:1},
+    {t:"La videovigilancia reduce ciertos delitos pero alimenta una sensaci\u00f3n de control permanente.",fc:3.5,fi:3.5},{p:1},
+    {t:"Las fuerzas del orden necesitan medios, pero tambi\u00e9n una formaci\u00f3n profunda en el respeto de los derechos.",fc:4.0,fi:3.0},{p:1},
+    {t:"Ninguna sociedad libre puede sacrificar sus libertades en nombre de la seguridad sin traicionarse a s\u00ed misma.",fc:2.5,fi:4.0},{p:1},
+    {t:"Es posible reforzar la seguridad respetando los derechos: es una exigencia, no una utop\u00eda.",fc:4.5,fi:2.0}
+  ]},
+  {id:"T6",difficulty:"dif\u00edcil",author:"Economistas ciudadanos \u2014 Tribuna colectiva",institution:"Mediapart",telos:"Reducir las desigualdades sociales mediante pol\u00edticas redistributivas",gold:{fc:3.8,fi:3.2},fi_regime:"mixte",segs:[
+    {t:"Las desigualdades de ingresos alcanzan en Francia niveles que amenazan la cohesi\u00f3n social.",fc:2.0,fi:3.5},{p:1},
+    {t:"Las pol\u00edticas redistributivas ambiciosas han demostrado su eficacia en varios pa\u00edses comparables.",fc:4.0,fi:0.8},{p:1},
+    {t:"Sin embargo, la globalizaci\u00f3n y la competencia fiscal entre Estados limitan los m\u00e1rgenes de maniobra nacionales.",fc:1.5,fi:4.0},{p:1},
+    {t:"Una coordinaci\u00f3n europea permitir\u00eda superar estos obst\u00e1culos, pero choca con poderosas resistencias pol\u00edticas.",fc:3.0,fi:3.5},{p:1},
+    {t:"Los ciudadanos pueden influir en estas decisiones mediante su compromiso pol\u00edtico y electoral.",fc:4.0,fi:1.0},{p:1},
+    {t:"La reducci\u00f3n de las desigualdades es posible: requiere coraje pol\u00edtico y una voluntad colectiva duradera.",fc:4.5,fi:1.5}
+  ]}
+]
+};
+
+/* ── APP START ── */
+function startApp(l){
+  lang=l;
+  userScores=[];
+  currentIdx=0;
+  buildIntro();
+  show('s-intro');
+}
+
+/* ── BUILD INTRO ── */
+function buildIntro(){
+  var es=lang==='es';
+  document.getElementById('h-logo').textContent=I18N[lang].logo;
+  document.getElementById('h-lang-btn').textContent=I18N[lang].lang_btn;
+  var h='';
+
+  h+='<div class="intro-h">'+(es?"Antes de empezar":"Avant de commencer")+'</div>';
+  h+='<div class="intro-p">'+(es?
+    "En este ejercicio vas a anotar <strong>6 textos</strong> atribuyendo a cada uno dos puntuaciones: <strong>Fc</strong> (fuerza conativa \u2014 el impulso hacia el objetivo del texto) y <strong>Fi</strong> (fuerza inhibidora \u2014 la resistencia presente en el texto). Estas puntuaciones reflejan tu <em>impresi\u00f3n de conjunto</em>, no un an\u00e1lisis proposici\u00f3n por proposici\u00f3n.":
+    "Dans cet exercice, vous allez annoter <strong>6 textes</strong> en attribuant \u00e0 chacun deux scores\u00a0: <strong>Fc</strong> (force conative \u2014 l\u2019\u00e9lan vers l\u2019objectif du texte) et <strong>Fi</strong> (force inhibitrice \u2014 la r\u00e9sistance pr\u00e9sente dans le texte). Ces scores refl\u00e8tent votre <em>impression d\u2019ensemble</u>, pas une analyse proposition par proposition."
+  )+'</div>';
+
+  h+='<div class="intro-h">'+(es?"\u00bfQu\u00e9 son Fc y Fi?":"Qu\u2019est-ce que Fc et Fi\u00a0?")+'</div>';
+  h+='<div class="metaphor-box"><p>'+(es?
+    "Imagina que acabas de ver una pel\u00edcula. <strong>Fc</strong> es el impulso que sientes cuando el protagonista avanza hacia su objetivo. <strong>Fi</strong> es el peso de los obst\u00e1culos y dudas. Una gran pel\u00edcula puede tener <em>ambas fuerzas al m\u00e1ximo simult\u00e1neamente</em>: eso es la tensi\u00f3n. Tu puntuaci\u00f3n global es la impresi\u00f3n que te llevas al salir del cine \u2014 no el promedio de cada escena.":
+    "Imaginez que vous venez de voir un film. <strong>Fc</strong>, c\u2019est l\u2019\u00e9lan quand le protagoniste fonce vers son objectif. <strong>Fi</strong>, c\u2019est le poids des obstacles et des doutes. Un grand film peut avoir <em>les deux forces au maximum simultan\u00e9ment</em>\u00a0: c\u2019est la tension. Votre score global, c\u2019est l\u2019impression que vous emportez en sortant de la salle \u2014 pas la moyenne de chaque sc\u00e8ne."
+  )+'</p></div>';
+
+  h+='<div class="intro-h">'+(es?"Por qu\u00e9 no es una media":"Pourquoi ce n\u2019est pas une moyenne")+'</div>';
+  h+='<div class="intro-p">'+(es?
+    "Considera este caso: 4 proposiciones muy verdes y una \u00faltima muy roja (la conclusi\u00f3n). La media aritm\u00e9tica dir\u00eda Fc=4, Fi=1. Pero si esa conclusi\u00f3n roja marca el tono del conjunto, tu impresi\u00f3n global ser\u00e1 muy diferente. Tu cerebro no calcula: <em>integra</em>.":
+    "Consid\u00e9rez ce cas\u00a0: 4 propositions tr\u00e8s vertes et une derni\u00e8re tr\u00e8s rouge (la conclusion). La moyenne arithm\u00e9tique donnerait Fc=4, Fi=1. Mais si cette conclusion rouge colore tout le ressenti, votre impression globale sera tr\u00e8s diff\u00e9rente. Votre cerveau ne calcule pas\u00a0: <em>il int\u00e8gre</em>."
+  )+'</div>';
+  h+='<div class="counterex-box">';
+  h+='<div class="counterex-title">'+(es?"Ejemplo: la media enga\u00f1a":"Exemple\u00a0: la moyenne trompe")+'</div>';
+  h+='<div class="counterex-row">';
+  for(var k=0;k<4;k++) h+='<div class="counterex-swatch" style="background:rgba(34,152,78,0.65)"></div>';
+  h+='<div class="counterex-swatch" style="background:rgba(196,48,48,0.82)"></div>';
+  h+='<span style="font-size:16px;color:var(--ink3);">\u2192</span>';
+  h+='<span style="font-family:\'Syne\',sans-serif;font-weight:600;font-size:13px;">'+(es?"Media Fc=4, Fi=1 \u2014 \u00bfpero es eso lo que sientes?":"Moyenne Fc=4, Fi=1 \u2014 mais est-ce bien ce que vous ressentez\u00a0?")+'</span>';
+  h+='</div>';
+  h+='<div class="counterex-note">'+(es?
+    "Si la proposici\u00f3n roja es la conclusi\u00f3n, marca toda la lectura. Tu Fi global ser\u00e1 probablemente m\u00e1s alta que 1.":
+    "Si la proposition rouge est la conclusion, elle marque toute la lecture. Votre Fi global sera probablement plus \u00e9lev\u00e9 que 1."
+  )+'</div></div>';
+
+  h+='<div class="intro-h">'+(es?"Los tres tipos de Fi que encontrar\u00e1s":"Les trois types de Fi que vous rencontrerez")+'</div>';
+  h+='<div class="intro-p">'+(es?
+    "El rojo no siempre frena el telos. Hay tres formas en que Fi se manifiesta:":
+    "Le rouge ne freine pas toujours le telos. Il y a trois fa\u00e7ons dont le Fi se manifeste\u00a0:"
+  )+'</div>';
+  h+='<div class="fi-regimes">';
+  var R=FI_REGIMES[lang];
+  ['rhetorique','obstacle','constitutif'].forEach(function(k){
+    var r=R[k];
+    h+='<div class="fi-regime"><div class="fi-regime-dot" style="background:'+r.color+'"></div><div><div class="fi-regime-title">'+r.title+'</div><div class="fi-regime-desc">'+r.text+'</div></div></div>';
+  });
+  h+='</div>';
+
+  h+='<div class="intro-h">'+(es?"Ejemplo visual":"Exemple visuel")+'</div>';
+  h+='<div class="demo-label">'+(es?"FRAGMENTO DE ENTRENAMIENTO":"EXTRAIT D\u2019ENTRA\u00ceNEMENT")+'</div>';
+  var p1=es?"La escuela p\u00fablica es el fundamento de nuestra democracia.":"L\u2019\u00e9cole publique est le fondement de notre d\u00e9mocratie.";
+  var p2=es?"Sin embargo, las aulas tienen 35 alumnos y los docentes sufren agotamiento.":"Pourtant, les classes comptent 35 \u00e9l\u00e8ves et les professeurs partent en burnout.";
+  var p3=es?"A pesar de los obst\u00e1culos, reclamamos una reforma urgente y ambiciosa.":"Malgr\u00e9 les obstacles, nous r\u00e9clamons une r\u00e9forme urgente et ambitieuse.";
+  h+='<div class="demo-text"><span class="demo-prop" style="background:rgba(34,152,78,0.55)">'+p1+'</span> <span class="demo-prop" style="background:rgba(196,48,48,0.52)">'+p2+'</span> <span class="demo-prop" style="background:rgba(198,122,12,0.55)">'+p3+'</span></div>';
+  h+='<div class="demo-chips">';
+  h+='<div class="demo-chip"><div class="demo-chip-dot" style="background:rgba(34,152,78,0.9)"></div>'+(es?"Prop. 1 \u2192 Fc fuerte, Fi d\u00e9bil":"Prop. 1 \u2192 Fc fort, Fi faible")+'</div>';
+  h+='<div class="demo-chip"><div class="demo-chip-dot" style="background:rgba(196,48,48,0.9)"></div>'+(es?"Prop. 2 \u2192 Fi ret\u00f3rico \u2014 refuerza el telos":"Prop. 2 \u2192 Fi rh\u00e9torique \u2014 renforce le telos")+'</div>';
+  h+='<div class="demo-chip"><div class="demo-chip-dot" style="background:rgba(198,122,12,0.9)"></div>'+(es?"Prop. 3 \u2192 Fc y Fi fuertes simult\u00e1neamente":"Prop. 3 \u2192 Fc et Fi forts simultan\u00e9ment")+'</div>';
+  h+='</div>';
+  h+='<div class="demo-global"><div class="demo-swatch" style="background:rgba(34,152,78,0.60)"></div><div class="demo-global-text"><strong>'+(es?"Puntuaci\u00f3n global":"Score global")+':</strong> ';
+  h+=es?" Fc\u00a0=\u00a03,5 \u00b7 Fi\u00a0=\u00a02,0 \u2014 el impulso es perceptible. El rojo de la proposici\u00f3n 2 <em>refuerza</em> el telos, no lo frena.":" Fc\u00a0=\u00a03,5 \u00b7 Fi\u00a0=\u00a02,0 \u2014 l\u2019\u00e9lan est perceptible. Le rouge de la proposition 2 <em>renforce</em> le telos au lieu de le freiner.";
+  h+='</div></div>';
+
+  h+='<div class="principe-banner">'+(es?"\u00ab\u00a0Anota lo que sientes como l\u00f3gica de conjunto \u2014 tu juicio integrado, no un promedio calculado.\u00a0\u00bb":"\u00ab\u00a0Annotez ce que vous ressentez comme logique d\u2019ensemble \u2014 votre jugement int\u00e9gr\u00e9, pas une moyenne de calcul.\u00a0\u00bb")+'</div>';
+
+  h+='<div class="intro-h">'+(es?"C\u00f3mo ser\u00e1s evaluado":"Comment vous serez \u00e9valu\u00e9")+'</div>';
+  h+='<div class="eval-box">'+(es?
+    "Cada texto tiene una puntuaci\u00f3n de referencia. Apruebas un texto si tu puntuaci\u00f3n est\u00e1 dentro de un <strong>rango de \u00b11,5 puntos</strong> en Fc <em>y</em> en Fi. Debes validar <strong>4 textos de 6</strong> para acceder a la herramienta de anotaci\u00f3n principal.":
+    "Chaque texte poss\u00e8de un score de r\u00e9f\u00e9rence. Vous validez un texte si votre score est dans une <strong>fourchette de \u00b11,5 point</strong> sur Fc <em>et</em> sur Fi. Vous devez valider <strong>4 textes sur 6</strong> pour acc\u00e9der \u00e0 l\u2019outil d\u2019annotation principal."
+  )+'</div>';
+  h+='<button class="btn-primary" onclick="startTexts()">'+(es?"Comenzar el ejercicio \u2192":"Commencer l\u2019exercice \u2192")+'</button>';
+  document.getElementById('intro-content').innerHTML=h;
+}
+
+/* ── TEXT RENDER ── */
+function startTexts(){currentIdx=0;renderText(0);show('s-text');}
+
+function renderText(idx){
+  var L=I18N[lang],texts=TEXTS[lang],tx=texts[idx],total=texts.length;
+  document.getElementById('t-logo').textContent=L.logo;
+  document.getElementById('t-lang-btn').textContent=L.lang_btn;
+  document.getElementById('prog-label').textContent=L.prog+' '+(idx+1)+' '+L.of+' '+total;
+  document.getElementById('prog-pct').textContent=(idx+1)+'/'+total;
+  document.getElementById('prog-fill').style.width=((idx+1)/total*100)+'%';
+  document.getElementById('t-diff').textContent=L.diff[tx.difficulty]||tx.difficulty;
+  document.getElementById('t-meta').innerHTML='<strong>'+L.author+':</strong> '+tx.author+'<br><strong>'+L.institution+':</strong> '+tx.institution+'<br><span class="telos-tag">Telos : '+tx.telos+'</span>';
+  var R=FI_REGIMES[lang][tx.fi_regime];
+  var ctx=document.getElementById('fi-ctx');
+  ctx.innerHTML='<div style="font-size:14px;flex-shrink:0;margin-top:2px;color:'+R.color+'">&#9632;</div><div><div class="fi-context-label">'+L.fi_ctx_label+'</div><div class="fi-context-text"><strong style="color:'+R.color+'">'+R.title+'</strong> \u2014 '+R.text+'</div></div>';
+  ctx.style.borderLeftColor=R.color;ctx.style.borderLeftWidth='3px';ctx.style.borderLeftStyle='solid';
+  ctx.style.borderTopColor='rgba(28,26,23,0.12)';ctx.style.borderRightColor='rgba(28,26,23,0.12)';ctx.style.borderBottomColor='rgba(28,26,23,0.12)';
+  var legHTML='';
+  L.legend.forEach(function(lg){legHTML+='<div class="leg"><div class="leg-dot" style="background:'+lg.col+'"></div>'+lg.lbl+'</div>';});
+  document.getElementById('t-legend').innerHTML=legHTML;
+  var h='';
+  tx.segs.forEach(function(s){
+    if(s.p){h+=' ';return;}
+    h+='<span class="prop" style="background:'+col(s.fc,s.fi)+'">'+s.t+'<span class="ptip">Fc '+s.fc+' \u00b7 Fi '+s.fi+' \u00b7 \u2016F\u2016 '+nrm(s.fc,s.fi)+'</span></span>';
+  });
+  document.getElementById('t-prose').innerHTML=h;
+  document.getElementById('ap-title').textContent=L.ap_title;
+  document.getElementById('ap-sub').textContent=L.ap_sub;
+  document.getElementById('sl-fc').value=2.5;document.getElementById('sl-fi').value=2.5;
+  document.getElementById('t-next-btn').textContent=L.next;
+  updSliders();
+}
+
+function updSliders(){
+  var fc=parseFloat(document.getElementById('sl-fc').value);
+  var fi=parseFloat(document.getElementById('sl-fi').value);
+  document.getElementById('sl-fc-v').textContent=fc.toFixed(1);
+  document.getElementById('sl-fi-v').textContent=fi.toFixed(1);
+  document.getElementById('an-swatch').style.background=col(fc,fi);
+  document.getElementById('an-norm').textContent=nrm(fc,fi);
+  document.getElementById('an-interp').textContent=interp(fc,fi);
+}
+
+function submitText(){
+  var fc=parseFloat(document.getElementById('sl-fc').value);
+  var fi=parseFloat(document.getElementById('sl-fi').value);
+  userScores.push({fc:fc,fi:fi});
+  var texts=TEXTS[lang];
+  if(currentIdx<texts.length-1){currentIdx++;renderText(currentIdx);window.scrollTo(0,0);}
+  else showResults();
+}
+
+/* ── RESULTS ── */
+function showResults(){
+  var L=I18N[lang],texts=TEXTS[lang],tol=1.5,passCount=0,cardsHTML='';
+  texts.forEach(function(tx,i){
+    var ufc=userScores[i].fc,ufi=userScores[i].fi,gfc=tx.gold.fc,gfi=tx.gold.fi;
+    var pass=Math.abs(ufc-gfc)<=tol&&Math.abs(ufi-gfi)<=tol;
+    if(pass)passCount++;
+    cardsHTML+='<div class="result-card"><div class="result-bar" style="background:'+(pass?'#2a9d4e':'#c43030')+'"></div><div class="result-body"><div class="result-title">'+tx.id+' \u2014 '+tx.telos+'</div><div class="result-scores"><div>'+L.your_fc+': <strong>'+ufc.toFixed(1)+'</strong></div><div>'+L.your_fi+': <strong>'+ufi.toFixed(1)+'</strong></div><div>'+L.ref+' Fc: <strong>'+gfc.toFixed(1)+'</strong></div><div>'+L.ref+' Fi: <strong>'+gfi.toFixed(1)+'</strong></div></div></div><div class="result-status '+(pass?'pass':'fail')+'">'+(pass?L.lbl_pass:L.lbl_fail)+'</div></div>';
+  });
+  document.getElementById('r-logo').textContent=I18N[lang].logo;
+  document.getElementById('r-title').textContent=L.r_title;
+  document.getElementById('r-big').textContent=passCount+'/6';
+  document.getElementById('r-label').textContent=L.r_label;
+  document.getElementById('r-cards').innerHTML=cardsHTML;
+  document.getElementById('r-retry-btn').textContent=L.r_retry;
+  var out=passCount>=4?
+    '<div class="success-box"><p>'+L.r_success.replace('{n}',passCount)+'</p></div><a class="btn-access" href="https://alankleden.com/annotation-tool-multilingual/" target="_blank">'+L.r_access+'</a>':
+    '<div class="fail-box"><p>'+L.r_fail.replace('{n}',passCount)+'</p></div>';
+  document.getElementById('r-outcome').innerHTML=out;
+  show('s-results');
+}
+
+function retryAll(){userScores=[];currentIdx=0;renderText(0);show('s-text');}
+
+/* ── WELCOME I18N ── */
+var WELCOME={
+fr:{
+  eyebrow:"Projet de recherche \u00b7 OSF osf.io/rm42h",
+  title:"Formation<br>Axiodynamique",
+  subtitle:"S\u00e9ance de formation pr\u00e9alable \u00e0 l\u2019annotation<br>des textes du PoC <em>Discursive Telotopic Signatures</em>",
+  ctxTitle:"Pourquoi cette formation\u00a0?",
+  ctxP1:"L\u2019annotation axiodynamique mesure deux forces dans un texte\u00a0: <strong>Fc</strong> (force conative \u2014 l\u2019\u00e9lan vers l\u2019objectif du texte) et <strong>Fi</strong> (force inhibitrice \u2014 les r\u00e9sistances pr\u00e9sentes). Ces notions demandent une familiarisation avant d\u2019annoter.",
+  ctxP2:"Cette s\u00e9ance vous pr\u00e9pare en trois \u00e9tapes\u00a0: lire les ressources, comprendre les principes, puis s\u2019exercer sur 6 textes. <strong>Au terme de la formation</strong>, vous acc\u00e9derez \u00e0 l\u2019outil d\u2019annotation principal.",
+  steps:[
+    {t:"Lire le guide et regarder la vid\u00e9o",d:"Ressources disponibles ci-dessous \u2014 recommand\u00e9es avant de commencer l\u2019exercice."},
+    {t:"Suivre la formation interactive",d:"6 textes annot\u00e9s avec explications visuelles et exercice d\u2019annotation guid\u00e9."},
+    {t:"Acc\u00e9der \u00e0 l\u2019outil principal",d:"Si vous validez 4 textes sur 6, un lien vous donne acc\u00e8s \u00e0 l\u2019outil d\u2019annotation du PoC."}
+  ],
+  guideBtn:"Guide de l\u2019annotation (PDF)",
+  videoBtn:"Comprendre l\u2019Axiodynamique (Vid\u00e9o)",
+  startBtn:"Commencer la formation \u2192"
+},
+es:{
+  eyebrow:"Proyecto de investigaci\u00f3n \u00b7 OSF osf.io/rm42h",
+  title:"Formaci\u00f3n<br>Axiodin\u00e1mica",
+  subtitle:"Sesi\u00f3n de formaci\u00f3n previa a la anotaci\u00f3n<br>de los textos del PoC <em>Discursive Telotopic Signatures</em>",
+  ctxTitle:"\u00bfPor qu\u00e9 esta formaci\u00f3n?",
+  ctxP1:"La anotaci\u00f3n axiodin\u00e1mica mide dos fuerzas en un texto: <strong>Fc</strong> (fuerza conativa \u2014 el impulso hacia el objetivo del texto) y <strong>Fi</strong> (fuerza inhibidora \u2014 las resistencias presentes). Estos conceptos requieren familiarizaci\u00f3n antes de anotar.",
+  ctxP2:"Esta sesi\u00f3n te prepara en tres etapas: leer los recursos, comprender los principios y practicar con 6 textos. <strong>Al final de la formaci\u00f3n</strong>, acceder\u00e1s a la herramienta de anotaci\u00f3n principal.",
+  steps:[
+    {t:"Leer la gu\u00eda y ver el v\u00eddeo",d:"Recursos disponibles abajo \u2014 recomendados antes de comenzar el ejercicio."},
+    {t:"Seguir la formaci\u00f3n interactiva",d:"6 textos anotados con explicaciones visuales y ejercicio de anotaci\u00f3n guiado."},
+    {t:"Acceder a la herramienta principal",d:"Si validas 4 textos de 6, un enlace te da acceso a la herramienta de anotaci\u00f3n del PoC."}
+  ],
+  guideBtn:"Gu\u00eda de anotaci\u00f3n (PDF)",
+  videoBtn:"Comprender la Axiodin\u00e1mica (V\u00eddeo)",
+  startBtn:"Comenzar la formaci\u00f3n \u2192"
+}
+};
+
+var welcomeLang='es';
+
+function setWelcomeLang(l){
+  welcomeLang=l;
+  document.getElementById('wb-fr').style.background=l==='fr'?'var(--accent)':'transparent';
+  document.getElementById('wb-fr').style.color=l==='fr'?'#fff':'var(--accent)';
+  document.getElementById('wb-es').style.background=l==='es'?'var(--accent)':'transparent';
+  document.getElementById('wb-es').style.color=l==='es'?'#fff':'var(--accent)';
+  buildWelcome();
+}
+
+function buildWelcome(){
+  var W=WELCOME[welcomeLang];
+  var L=I18N[welcomeLang];
+  var h='';
+  h+='<div class="welcome-eyebrow">'+W.eyebrow+'</div>';
+  h+='<div class="welcome-title">'+W.title+'</div>';
+  h+='<div class="welcome-subtitle">'+W.subtitle+'</div>';
+  h+='<div class="welcome-context"><div class="welcome-context-title">'+W.ctxTitle+'</div><p>'+W.ctxP1+'</p><p style="margin-top:8px">'+W.ctxP2+'</p></div>';
+  h+='<div class="welcome-steps">';
+  W.steps.forEach(function(s,i){
+    h+='<div class="welcome-step"><div class="welcome-step-num">'+(i+1)+'</div><div class="welcome-step-body"><div class="welcome-step-title">'+s.t+'</div><div class="welcome-step-desc">'+s.d+'</div></div></div>';
+  });
+  h+='</div>';
+  h+='<div class="welcome-resources">';
+  h+='<a href="'+L.pdfUrl+'" target="_blank" class="res-btn"><span class="res-btn-icon">&#128196;</span><span>'+W.guideBtn+'</span></a>';
+  h+='<a href="'+L.videoUrl+'" target="_blank" class="res-btn"><span class="res-btn-icon">&#127909;</span><span>'+W.videoBtn+'</span></a>';
+  h+='</div>';
+  h+='<div style="text-align:center;width:100%"><button class="btn-primary" style="max-width:360px" onclick="startFromWelcome()">'+W.startBtn+'</button></div>';
+  document.getElementById('welcome-body').innerHTML=h;
+}
+
+function startFromWelcome(){ startApp(welcomeLang); }
+
+/* ── Init ── */
+buildWelcome();
+</script>
+</body>
+</html>
